@@ -1461,7 +1461,7 @@ step "26. sliding session / device lifetimes with an injectable clock"
 # (10 scenarios: device renew cap, login slide, renew cookies, session slide +
 # cookie Max-Age, absolute ceiling, idle expiry, revoke cascade, prune cascade,
 # v0.7.1 P2-1 cookie-cache/asset no-refresh, v0.7.1 P2-3 over-age device reads).
-if ! node --test tests/sliding.test.js > "$TMP/sliding.log" 2>&1; then
+if ! node --test --test-reporter=tap tests/sliding.test.js > "$TMP/sliding.log" 2>&1; then
   tail -n 80 "$TMP/sliding.log" >&2
   fail "sliding lifetime scenario failed"
 fi

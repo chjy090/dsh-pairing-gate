@@ -4,6 +4,8 @@
 
 DeepSeek Harness（dsh）的前台认证网关插件：**TOTP 授权的扫码设备配对 + 用户名密码登录**，认证通过后把请求反代到 dsh（含 WebSocket）。
 
+> **DSH 兼容性**：已验证 DSH 0.2.x 与 0.3.0（0.2.x 使用 `ctx.connection.authenticatedUrl` 获取启动入口；0.3.0 改为从 `webserver/entry-url` 收集带 launch token 的入口地址）。
+
 > **路径约定**：下文所有 `$DSH_HOME/auth-gate/...` 都是 dsh 状态目录下的路径；**未设置 `DSH_HOME` 时 `stateDir` 回退到 `~/.dsh/auth-gate`**（没有 `DSH_HOME` 也能直接启动，`admin.key`/`state.json`/`setup.token`/`network.json` 都在该目录）。
 
 ## 快速开始
@@ -707,7 +709,7 @@ npm test                       # node:test：password/base32/totp/ratelimit/stor
 bash tests/e2e-standalone.sh   # 真实 TLS 网关全流程（1~2 分钟，含 WebUI 会话通道 + 初始化向导 + 网络设置/热重建 + 对外证书指纹 + 滑动续期/吊销级联）
 ```
 
-当前基线（v0.7.5）：`npm test` **171/171 pass**；`bash tests/e2e-standalone.sh` → **E2E PASSED（29 步 / 39 PASS）**。v0.7.5 只整理文档/README（版本历史迁到 GitHub Releases、补充生产前置条件提示），没有改运行逻辑或测试。首装冒烟测试用临时 `stateDir` + 默认配置启动 standalone：登录页 200、`/__admin` 可访问、未认证 `GET /__admin/api/admin-key` 返回 403 且不回显密钥（loopback 管理通道禁用）、setup 链接与 0600 `setup.token`、SIGTERM 干净退出且无临时文件/进程。
+当前基线（v0.7.6）：`npm test` **177/177 pass**（新增 6 项 launch token URL 解析测试：0.2.x `authenticatedUrl` 旧 API、0.3.0 启动事件乱序读取、按需主动收集入口、origin 重写、缓存、忽略其它插件入口、缺失时的明确报错）；`bash tests/e2e-standalone.sh` → **E2E PASSED（29 步 / 39 PASS）**（步骤 26 显式用 `--test-reporter=tap`，兼容 Node 24 的默认 reporter 变化）。DSH 0.3.0 起网关通过 `webserver/entry-url` 事件按需收集带 launch token 的 `dsh web` 入口；0.2.x 继续使用 `ctx.connection.authenticatedUrl`。首装冒烟测试用临时 `stateDir` + 默认配置启动 standalone：登录页 200、`/__admin` 可访问、未认证 `GET /__admin/api/admin-key` 返回 403 且不回显密钥（loopback 管理通道禁用）、setup 链接与 0600 `setup.token`、SIGTERM 干净退出且无临时文件/进程。
 
 E2E 行为：
 
